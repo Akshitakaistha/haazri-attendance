@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block body %}<a href="/">Back</a>
+<form><input type="month" name="m" value="{{ month }}"><button>Show</button></form>
+<div class="scroll"><table><tr><th>Name</th>{% for d in days %}<th>{{ d }}</th>{% endfor %}<th>Days</th><th>Hours</th></tr>
+{% for name, present, hours in rows %}<tr><td>{{ name }}</td>{% for d in days %}<td>{{ "P" if d in present else "-" }}</td>{% endfor %}<td>{{ present|length }}</td><td>{{ hours }}</td></tr>{% endfor %}</table></div>{% endblock %}

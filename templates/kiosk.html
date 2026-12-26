@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% block manifest %}/static/kiosk.json{% endblock %}{% block body %}
+<style>.tile{width:100%;border:8px solid #14803c;border-radius:24px;background:#fff;color:#14263d;padding:10px}
+.tile.isin{border-color:#c22f2f}.arrow{font-size:48px}.tile img{width:120px;height:120px}
+dialog{border:0;border-radius:28px;text-align:center;width:80%;max-width:360px}dialog img{width:180px;height:180px}
+.yn{display:flex;gap:16px}.yn button{flex:1;font-size:56px;border:0;border-radius:20px;background:#dde}.yn .yes{background:#14803c}#help,#mic{font-size:22px;padding:14px}</style>
+<div class="yn"><button type="button" id="help" aria-label="Help">🔊 मदद</button> <button type="button" id="mic" hidden>🎤 नाम बोलिए</button></div>
+<p class="card">👆 अपनी फ़ोटो दबाइए → ✔️ हरा बटन दबाइए</p>
+<div class="grid">{% for w in workers %}{% set a = "out" if w.status=="in" else "in" %}
+<form method="post" action="/mark/{{ w.id }}" data-name="{{ w.name }}">
+<input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="action" value="{{ a }}">
+<button class="tile {{ 'isin' if a=='out' }}" aria-label="{{ w.name }} {{ a }}">
+{% if w.mime %}<img src="/photo/{{ w.id }}" alt="">{% else %}<div class="face">👷</div>{% endif %}
+<div>{{ w.name }}</div><div class="arrow">{{ "🏠 ⬆️" if a=="out" else "🏗️ ⬇️" }}</div></button></form>{% endfor %}</div>
+<dialog id="d"><div id="who"></div><div class="yn"><button id="no" aria-label="No">✖️</button><button id="yes" class="yes" aria-label="Yes">✔️</button></div></dialog>
+<p><a href="/login">Supervisor</a></p>
+<script>
+const d=document.getElementById('d'),who=document.getElementById('who'),yes=document.getElementById('yes');let form;
+function say(t){if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='hi-IN';speechSynthesis.speak(u)}}
+document.querySelectorAll('.grid form').forEach(f=>f.onsubmit=e=>{e.preventDefault();form=f;yes.disabled=false;
+  who.replaceChildren(...[...f.querySelector('button').children].map(x=>x.cloneNode(true)));d.showModal();
+  say(f.dataset.name+', हरा बटन दबाइए')});
+document.getElementById('no').onclick=()=>d.close();
+yes.onclick=async()=>{yes.disabled=true;let ok=false;
+  try{const r=await fetch(form.getAttribute('action'),{method:'POST',body:new FormData(form)});ok=r.ok&&r.url.endsWith('/kiosk')}catch(e){}
+  const big=document.createElement('div');big.style.fontSize='120px';big.textContent=ok?'✅':'⚠️';who.replaceChildren(big);
+  say(ok?'हो गया, धन्यवाद':'नहीं हुआ, सुपरवाइज़र को बुलाइए');setTimeout(()=>location.reload(),2500)};
+document.getElementById('help').onclick=()=>say('अपनी फ़ोटो दबाइए, या माइक दबाकर अपना नाम बोलिए। फिर हरा बटन दबाइए।');
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=document.getElementById('mic');
+if(SR){mic.hidden=false;const clean=t=>t.toLowerCase().replace(/[\s.।]/g,'');
+mic.onclick=()=>{speechSynthesis.cancel();const r=new SR();r.lang='hi-IN';mic.disabled=true;
+  r.onresult=e=>{const heard=clean(e.results[0][0].transcript);
+    const found=[...document.querySelectorAll('.grid form')].filter(f=>clean(f.dataset.name)===heard);
+    found.length===1?found[0].requestSubmit():say('समझ नहीं आया, अपनी फ़ोटो दबाइए')};
+  r.onerror=()=>say('आवाज़ नहीं सुनी, अपनी फ़ोटो दबाइए');r.onend=()=>mic.disabled=false;r.start()}}
+</script>{% endblock %}

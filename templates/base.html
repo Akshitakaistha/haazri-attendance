@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Haazri</title>
+<link rel="manifest" href="{% block manifest %}/static/manifest.json{% endblock %}"><meta name="theme-color" content="#14263d">
+<style>body{font-family:system-ui;max-width:800px;margin:auto;padding:16px;background:#eef3f8;color:#14263d}
+input,button,.btn{font:inherit;box-sizing:border-box;padding:12px;margin:4px 0;border-radius:10px;border:1px solid #9ab}
+input{width:100%}.btn{display:inline-block;background:#14263d;color:#fff;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.card{background:#fff;padding:12px;border-radius:16px;margin:8px 0}.grid .card{text-align:center}
+img{width:90px;height:90px;border-radius:50%;object-fit:cover}.face{font-size:64px}
+.in,.out{width:100%;font-size:28px;color:#fff;border:0;background:#14803c}.out{background:#c22f2f}
+.scroll{overflow-x:auto}table{border-collapse:collapse;background:#fff}td,th{border:1px solid #cdd;padding:6px;white-space:nowrap}</style>
+<h1>🖐️ हाज़िरी · Haazri</h1>
+{% for m in get_flashed_messages() %}<p class="card" role="status">{{ m }}</p>{% endfor %}
+<button id="inst" hidden>📲 Install app</button>
+{% block body %}{% endblock %}
+<script>addEventListener('beforeinstallprompt',e=>{e.preventDefault();const b=document.getElementById('inst');b.hidden=false;b.onclick=()=>{e.prompt();b.hidden=true}})</script></html>

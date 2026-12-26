@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block body %}<h2>{{ org.name }}</h2>
+<p class="card">{{ workers|selectattr("status","equalto","in")|list|length }} of {{ workers|length }} workers are in now.</p>
+<a class="btn" href="/kiosk">Start kiosk</a> <a class="btn" href="/month">Monthly sheet</a> <a class="btn" href="/export.csv">Download all records</a>
+{% if session.role=="owner" %}<p>Supervisor invite code: <b>{{ org.code }}</b></p>{% endif %}
+<form method="post" action="/workers" enctype="multipart/form-data" class="card">
+<input type="hidden" name="csrf" value="{{ session.csrf }}"><input name="name" placeholder="Worker name" required>
+<input name="photo" type="file" accept="image/*"><button>Add worker</button></form>
+{% for w in workers %}<div class="card">{{ w.name }}: {{ w.status or "not marked" }}
+{% if session.role=="owner" %}<form method="post" action="/workers/{{ w.id }}/remove"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Remove</button></form>{% endif %}</div>{% endfor %}
+<h2>Recent activity</h2><ul>{% for r in records %}<li>{{ r.day }} {{ r.time }} {{ r.name }} {{ r.action }}</li>{% endfor %}</ul>
+<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Log out</button></form>{% endblock %}
